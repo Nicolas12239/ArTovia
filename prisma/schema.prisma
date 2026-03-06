@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  password     String
+  role         Role     @default(USER)
+  subscription String?
+  createdAt    DateTime @default(now())
+  artist       Artist?
+}
+
+enum Role {
+  USER
+  ARTIST
+  ADMIN
+}
+
+model Artist {
+  id            Int            @id @default(autoincrement())
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId        Int            @unique
+  artistName    String
+  bio           String?        @db.Text
+  style         String?
+  country       String?
+  phone         String?
+  address       String?
+  profileImage  String?
+  artworks      Artwork[]
+  subscriptions Subscription[]
+}
+
+model Artwork {
+  id          Int      @id @default(autoincrement())
+  artist      Artist   @relation(fields: [artistId], references: [id], onDelete: Cascade)
+  artistId    Int
+  title       String
+  description String?  @db.Text
+  price       Float
+  technique   String?
+  dimensions  String?
+  year        Int?
+  imageUrl    String
+  createdAt   DateTime @default(now())
+  orders      Order[]
+}
+
+model Subscription {
+  id        Int      @id @default(autoincrement())
+  artist    Artist   @relation(fields: [artistId], references: [id], onDelete: Cascade)
+  artistId  Int
+  plan      String   // e.g., "FREE", "STANDARD", "PREMIUM"
+  startDate DateTime @default(now())
+  endDate   DateTime
+  status    String   // e.g., "ACTIVE", "EXPIRED", "CANCELLED"
+}
+
+model Order {
+  id          Int      @id @default(autoincrement())
+  buyerName   String
+  buyerEmail  String
+  artwork     Artwork  @relation(fields: [artworkId], references: [id])
+  artworkId   Int
+  price       Float
+  status      String   // e.g., "PENDING", "COMPLETED", "FAILED"
+  createdAt   DateTime @default(now())
+}
